@@ -1,0 +1,140 @@
+package com.wishbuddy.core.navigation
+
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import android.app.Activity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wishbuddy.feature.buddies.BuddyViewModel
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.wishbuddy.feature.buddies.BuddyFormScreen
+import com.wishbuddy.feature.buddies.BuddyListScreen
+import com.wishbuddy.feature.buddies.CreateForDialog
+import com.wishbuddy.feature.create.CreateScreen
+import com.wishbuddy.feature.home.HomeScreen
+import com.wishbuddy.feature.mywishes.MyWishesScreen
+import com.wishbuddy.feature.stickereditor.EditorScreen
+import com.wishbuddy.feature.settings.SettingsScreen
+import com.wishbuddy.feature.stickers.GalleryScreen
+import com.wishbuddy.feature.stickers.StickersViewModel
+
+private const val SETTINGS = "settings"
+private const val EDITOR = "editor"
+private const val BUDDY = "buddy"
+
+@Composable
+fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: StickersViewModel = hiltViewModel()) {
+    val navController = rememberNavController()
+    var createFor by rememberSaveable { mutableStateOf(0L) }
+    val entry by navController.currentBackStackEntryAsState()
+    val current = Destination.entries.find { it.route == entry?.destination?.route } ?: Destination.HOME
+
+    fun open(destination: Destination) {
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    fun editor(project: Long = 0, poster: Boolean = false, buddy: Long = 0) {
+        navController.navigate("$EDITOR/$project?poster=$poster&buddy=$buddy")
+    }
+
+    // A tapped reminder asks what to make, then opens the studio prefilled.
+    LaunchedEffect(openBuddy) {
+        if (openBuddy != 0L) {
+            createFor = openBuddy
+            onBuddyOpened()
+        }
+    }
+    if (createFor != 0L) {
+        val buddies: BuddyViewModel = hiltViewModel()
+        val all by buddies.buddies.collectAsStateWithLifecycle()
+        all?.find { it.entity.id == createFor }?.let { buddy ->
+            CreateForDialog(buddy.entity.name, { createFor = 0 }) { poster ->
+                createFor = 0
+                editor(poster = poster, buddy = buddy.entity.id)
+            }
+        }
+    }
+
+    // Screens with a purple header need white status icons; the rest follow the theme.
+    val view = LocalView.current
+    val route = entry?.destination?.route
+    val darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    LaunchedEffect(route, darkTheme) {
+        val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
+        val purple = route == null || route.startsWith(EDITOR) ||
+            route in listOf(Destination.HOME.route, Destination.STICKERS.route, Destination.WISHES.route, Destination.BUDDIES.route)
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme && !purple
+    }
+
+    Scaffold(
+        bottomBar = { if (entry?.destination?.route in Destination.entries.map { it.route } || entry == null) CurvedNavBar(current, ::open) },
+    ) { padding ->
+        // Fade through: the old page is gone before the new one appears, so the two never overlap.
+        val enter = fadeIn(tween(160, delayMillis = 60))
+        val exit = fadeOut(tween(60))
+        NavHost(
+            navController,
+            Destination.HOME.route,
+            Modifier.padding(bottom = padding.calculateBottomPadding()),
+            enterTransition = { enter },
+            exitTransition = { exit },
+            popEnterTransition = { enter },
+            popExitTransition = { exit },
+        ) {
+            composable(Destination.HOME.route) {
+                HomeScreen(
+                    stickers,
+                    onOpenStickers = {
+                        stickers.setFilter(it)
+                        open(Destination.STICKERS)
+                    },
+                    onCreate = { open(Destination.CREATE) },
+                    onSettings = { navController.navigate(SETTINGS) },
+                    onBuddies = { open(Destination.BUDDIES) },
+                    onBuddy = { createFor = it },
+                    onWishes = { open(Destination.WISHES) },
+                )
+            }
+            composable(Destination.STICKERS.route) { GalleryScreen(stickers, onBack = { open(Destination.HOME) }) }
+            composable(SETTINGS) { SettingsScreen(onBack = { navController.popBackStack() }) }
+            composable(Destination.CREATE.route) {
+                CreateScreen(onSticker = { editor() }, onPoster = { editor(poster = true) })
+            }
+            composable(Destination.WISHES.route) {
+                MyWishesScreen(onEdit = { editor(project = it) }, onCreate = { open(Destination.CREATE) })
+            }
+            composable(Destination.BUDDIES.route) {
+                BuddyListScreen(
+                    onEdit = { navController.navigate("$BUDDY/$it") },
+                    onCreateFor = { buddy, poster -> editor(poster = poster, buddy = buddy) },
+                )
+            }
+            composable("$BUDDY/{id}") { entry ->
+                BuddyFormScreen(entry.arguments?.getString("id")?.toLongOrNull() ?: 0, onClose = { navController.popBackStack() })
+            }
+            composable("$EDITOR/{projectId}?poster={poster}&buddy={buddy}") { EditorScreen(onClose = { navController.popBackStack() }) }
+        }
+    }
+}

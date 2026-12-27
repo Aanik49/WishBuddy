@@ -1,0 +1,799 @@
+# PROJECT: WISH BUDDY
+## Complete Android Application Development Specification
+
+Act as a Senior Android Developer, UI/UX Designer, Product Architect, and Mobile Application Engineer.
+
+I want to build a production-quality Android application named **Wish Buddy**.
+
+The application will allow users to discover, create, customize, save, and share greeting wishes, stickers, posters, and animated GIFs.
+
+The application must have excellent Bangla and English language support.
+
+The primary target audience is people who want to send beautiful wishes to friends, family members, colleagues, and loved ones through Facebook, Messenger, WhatsApp, Instagram, and other platforms.
+
+The application should be lightweight, easy to use, modern, visually attractive, and beginner-friendly.
+
+---
+
+# 1. TECHNOLOGY STACK
+
+Use the following technologies:
+
+- Programming Language: Kotlin
+- UI Framework: Jetpack Compose
+- Design System: Material 3
+- Architecture: MVVM + Clean Architecture principles
+- Dependency Injection: Hilt
+- Local Database: Room
+- Preferences: DataStore
+- Background Processing: WorkManager when required
+- Image Processing: Android-supported image processing libraries
+- Image Format: PNG, WebP, JPEG
+- Animated Image Format: GIF
+- Video Export: MP4
+- Image Loading: Coil
+- Navigation: Navigation Compose
+- Asynchronous Processing: Kotlin Coroutines + Flow
+
+Use stable, compatible library versions.
+
+Do not introduce unnecessary dependencies.
+
+The app must support Android's current recommended storage and permission practices, including scoped storage and the Android Photo Picker.
+
+---
+
+# 2. PRODUCT VISION
+
+Wish Buddy is a personal greeting and creative wish application.
+
+Its primary purposes are:
+
+1. Browse and use ready-made greeting stickers.
+2. Find Bangla and English greeting stickers.
+3. Create custom stickers.
+4. Create greeting posters.
+5. Create short greeting videos.
+6. Save created designs.
+7. Maintain a personal Buddy List for important dates and occasions.
+8. Share created content directly with other applications.
+9. Optionally use Wish Buddy stickers through an Android keyboard.
+
+The application must prioritize the sticker experience.
+
+The UI must not feel like a complicated professional graphic design application.
+
+Users should be able to find a sticker and share it within a few seconds.
+
+---
+
+# 3. APPLICATION DESIGN AND BRANDING
+
+App Name: Wish Buddy
+
+Tagline: Your Personal Wishes & Sticker Studio
+
+Design direction:
+
+- Premium, modern, friendly, and colorful.
+- Use a clean visual hierarchy.
+- Rounded cards and soft shadows.
+- Attractive illustrations and sticker previews.
+- Smooth transitions and micro-animations.
+- Consistent spacing and typography.
+- Support both light and dark themes.
+- Use a suitable Bangla font such as Noto Sans Bengali.
+- Use readable English typography.
+- Ensure correct Bangla Unicode rendering.
+
+Suggested brand colors:
+
+- Primary: Vibrant Purple
+- Secondary: Coral Pink
+- Accent: Warm Yellow
+- Background: Soft Off-white
+- Dark Background: Deep Navy
+
+Do not make the application look childish. It should appeal to teenagers and adults.
+
+---
+
+# 4. APPLICATION NAVIGATION
+
+Use a bottom navigation bar with five main destinations:
+
+1. Home
+2. Stickers
+3. Create
+4. My Wishes
+5. Buddy List
+
+Each destination must have a clear icon and label.
+
+The Create tab should have a visually distinctive appearance without compromising usability.
+
+---
+
+# 5. HOME SCREEN
+
+The home screen should be the main discovery area.
+
+Components:
+
+A. Header
+- Wish Buddy logo.
+- Greeting message.
+- Profile/settings icon.
+- Search icon.
+
+B. Featured Banner
+- Attractive greeting banner.
+- Highlight popular occasions.
+- CTA: Create Your Wish.
+
+C. Quick Actions
+
+Display four main action cards:
+
+- Create Sticker
+- Create Poster
+- Create GIF
+- Create Video
+
+D. Popular Categories
+
+Display horizontally scrollable category cards:
+
+- Birthday
+- Wedding
+- Anniversary
+- Eid
+- Ramadan
+- Valentine's Day
+- Friendship
+- Congratulations
+- Thank You
+- Good Morning
+- Good Night
+- New Year
+- Get Well Soon
+- Islamic Wishes
+- Custom
+
+E. Trending Stickers
+
+Show popular sticker previews in a grid.
+
+F. Upcoming Occasions
+
+Display upcoming occasions from the Buddy List.
+
+G. Recently Created
+
+Show the user's recently saved wishes.
+
+All home screen sections must be functional.
+
+---
+
+# 6. STICKER GALLERY (TOP PRIORITY)
+
+This is the most important feature of the MVP.
+
+Create a complete sticker discovery and browsing experience.
+
+Sticker gallery requirements:
+
+- Minimum 20 Bangla stickers.
+- Minimum 20 English stickers.
+- Target: 50+ stickers in the first release.
+- Support transparent PNG and WebP stickers.
+- Support animated GIF stickers.
+- Support Bangla Unicode text.
+- Support English text.
+- Support stickers without text.
+- Support mixed Bangla and English stickers.
+
+Sticker categories:
+
+1. Birthday
+2. Friendship
+3. Love
+4. Good Morning
+5. Good Night
+6. Thank You
+7. Congratulations
+8. Eid Mubarak
+9. Ramadan
+10. Anniversary
+11. Wedding
+12. Islamic
+13. Funny
+14. Motivation
+15. Sorry
+16. Get Well Soon
+
+Gallery UI:
+
+- Search bar.
+- Category chips.
+- Bangla / English / All language filters.
+- Trending section.
+- Recently added section.
+- Two or three-column sticker grid depending on screen size.
+- Sticker preview.
+- Favorite button.
+- Share button.
+- Download/save option.
+
+When a user selects a sticker:
+
+Open a sticker detail screen or preview bottom sheet.
+
+Available actions:
+
+- Share sticker.
+- Save to device.
+- Add to favorites.
+- Use in Create Studio.
+- Copy/share through supported Android applications.
+
+Allow users to browse previously downloaded stickers offline.
+
+IMPORTANT:
+Do not use copyrighted or unauthorized sticker assets. Use original illustrations, properly licensed assets, or custom-generated artwork.
+
+Create an organized sticker asset management system.
+
+Each sticker should have metadata:
+
+- ID
+- Name
+- Category
+- Language
+- Asset path
+- Format
+- Tags
+- Is Favorite
+- Created Date
+
+Seed the initial gallery with at least 20 Bangla and 20 English stickers.
+
+Do not use placeholder cards as finished sticker content.
+
+---
+
+# 7. CREATE STUDIO
+
+Create a unified creative studio with three major creation modes:
+
+A. Sticker Creator
+B. Poster Creator
+C. GIF / Video Creator
+
+Users should select a creation mode and then choose a template.
+
+## A. STICKER CREATOR
+
+Features:
+
+- Select a sticker template.
+- Add custom text.
+- Add Bangla or English text.
+- Change font family.
+- Change font size.
+- Change font color.
+- Change text alignment.
+- Change text position.
+- Add emojis.
+- Add decorative elements.
+- Change background color.
+- Select transparent background.
+- Add an image from the device.
+- Resize, rotate, and reposition elements.
+- Undo and redo.
+- Preview sticker.
+- Export as transparent PNG or WebP.
+- Save to My Wishes.
+- Share directly.
+
+Support a square canvas with a recommended 512x512 export option.
+
+The user must be able to create a sticker without needing professional design knowledge.
+
+## B. POSTER CREATOR
+
+Create a poster design editor with ready-made templates.
+
+Template categories:
+
+- Birthday
+- Wedding
+- Anniversary
+- Eid
+- Ramadan
+- Valentine's Day
+- New Year
+- Congratulations
+- Friendship
+- Thank You
+- Custom
+
+Features:
+
+- Template selection.
+- Editable text.
+- Bangla and English text.
+- Font customization.
+- Background customization.
+- Image insertion.
+- Decorative elements.
+- Stickers insertion.
+- Text positioning.
+- Image positioning.
+- Undo/redo.
+- Save draft.
+- Export PNG/JPEG.
+- Share.
+
+Support these canvas ratios:
+
+- 1:1
+- 4:5
+- 16:9
+- 9:16
+- Custom dimensions.
+
+## C. GIF / VIDEO CREATOR
+
+Create a simple animated greeting maker.
+
+The primary goal is to make short greeting videos without complicated editing.
+
+Template categories:
+
+- Birthday
+- Anniversary
+- Wedding
+- Eid
+- Love
+- Friendship
+- Congratulations
+- New Year
+
+Provide ready-made animation templates.
+
+Video requirements:
+
+- Default vertical format: 9:16.
+- Recommended export resolution: 1080x1920.
+- Duration presets: 5, 10, and 15 seconds.
+- Animated text.
+- Animated stickers.
+- Background animations.
+- Image insertion.
+- Bangla and English text.
+- Background music selection from properly licensed assets.
+- Preview animation.
+- Export as MP4.
+- Save to My Wishes.
+- Share.
+
+GIF requirements:
+
+- Export animated GIF where technically practical.
+- Allow users to select duration and basic animation effects.
+- Optimize GIF file size.
+
+The editor should support basic animations:
+
+- Fade in/out.
+- Slide in.
+- Zoom.
+- Bounce.
+- Floating.
+- Simple text reveal.
+
+Do not attempt to build a professional timeline-based video editor in the MVP.
+
+Use a template-driven approach.
+
+---
+
+# 8. MY WISHES / SAVED CONTENT
+
+Create a personal library where users can manage their creations.
+
+Tabs:
+
+- All
+- Stickers
+- Posters
+- GIFs
+- Videos
+- Drafts
+- Favorites
+
+Features:
+
+- Preview saved content.
+- Edit supported saved projects.
+- Rename.
+- Delete.
+- Share.
+- Export again.
+- View creation date.
+- Favorite/unfavorite.
+
+Store editable project data separately from exported media.
+
+Use Room for project metadata and local storage for media files.
+
+Ask for confirmation before permanent deletion.
+
+The library must work offline.
+
+---
+
+# 9. BUDDY LIST
+
+Create a personal occasion management feature.
+
+Users can add people they care about and track their important dates.
+
+Buddy information:
+
+- Name (required).
+- Profile picture (optional).
+- Wish Type.
+- Date.
+- Notes (optional).
+
+Default wish types:
+
+- Birthday
+- Wedding Anniversary
+- Relationship Anniversary
+- Marriage
+- Friendship Day
+- Graduation
+- Work Anniversary
+- Custom
+
+Users must also be able to create their own custom wish types.
+
+Buddy List screen:
+
+- Search buddies.
+- Add new buddy.
+- Edit buddy.
+- Delete buddy.
+- Sort by upcoming date.
+- Filter by wish type.
+- Display upcoming occasions.
+- Show days remaining.
+- Display profile picture or initials.
+
+Date management:
+
+- Store dates correctly.
+- Support recurring annual occasions.
+- Support one-time occasions.
+- Provide configurable reminder notifications.
+- Allow notification scheduling.
+- Allow users to enable or disable reminders.
+
+When an occasion arrives, show a notification such as:
+
+"It's [Buddy Name]'s Birthday today! Create a special wish."
+
+Add a shortcut:
+
+Create Wish for this Buddy.
+
+When users select this shortcut, open the creation studio with the buddy's name and occasion prefilled.
+
+IMPORTANT:
+The app must not require contacts permission. Users should be able to add buddies manually.
+
+---
+
+# 10. ANDROID KEYBOARD INTEGRATION (IMPORTANT FEATURE)
+
+Design an optional Wish Buddy Keyboard using Android InputMethodService.
+
+The objective is to allow users to access Wish Buddy stickers while chatting.
+
+Keyboard requirements:
+
+- Separate optional keyboard installation/activation.
+- Sticker gallery inside keyboard.
+- Category navigation.
+- Search stickers.
+- Recently used stickers.
+- Favorite stickers.
+- Bangla and English stickers.
+- Simple keyboard interface.
+
+Technical requirements:
+
+Use Android's supported InputMethodService architecture.
+
+Use InputConnection.commitContent() with the appropriate MIME types for apps that support rich-content input.
+
+Handle unsupported applications gracefully.
+
+For unsupported apps, provide a fallback through the system share sheet or clipboard where technically appropriate.
+
+IMPORTANT:
+
+- Never claim image insertion works in every application.
+- Explain that image support depends on the receiving application's input field.
+- Do not collect typed text.
+- Do not log passwords or user input.
+- Do not implement unnecessary keyboard permissions.
+- Provide clear privacy information.
+- The keyboard must be optional.
+
+Implement this after the main sticker gallery is stable, but design the sticker repository so that the keyboard can reuse the same content.
+
+---
+
+# 11. SEARCH FUNCTIONALITY
+
+Implement global search for:
+
+- Stickers.
+- Categories.
+- Templates.
+- Saved wishes.
+- Buddy names.
+
+Search should support Bangla and English input.
+
+Add useful sticker tags and keywords.
+
+---
+
+# 12. OFFLINE-FIRST ARCHITECTURE
+
+The initial version must work without requiring user registration.
+
+Do not force Google login.
+
+Use local storage for:
+
+- Sticker favorites.
+- Downloaded stickers.
+- Saved wishes.
+- Draft projects.
+- Buddy information.
+- Custom wish categories.
+- User preferences.
+
+Use Room and DataStore.
+
+The initial version should not require Firebase or any cloud backend.
+
+Keep the architecture ready for optional cloud synchronization in a future version.
+
+---
+
+# 13. SETTINGS
+
+Create a complete settings screen.
+
+Include:
+
+- Language selection.
+- Theme selection.
+- Notification settings.
+- Storage management.
+- Clear cache.
+- Keyboard setup guide.
+- Privacy policy.
+- Terms and conditions.
+- About Wish Buddy.
+- App version.
+
+Support English and Bangla interface localization.
+
+---
+
+# 14. APP PERFORMANCE
+
+The app must be optimized for ordinary Android devices.
+
+Requirements:
+
+- Avoid unnecessary background services.
+- Optimize image sizes.
+- Load gallery images efficiently.
+- Use lazy lists and grids.
+- Avoid memory leaks.
+- Handle large GIF files carefully.
+- Perform image/video rendering off the main thread.
+- Show progress indicators during exports.
+- Handle export failures gracefully.
+- Use efficient media caching.
+- Avoid unnecessary animations on low-end devices.
+
+---
+
+# 15. MONETIZATION PREPARATION
+
+Do not implement advertisements or premium subscriptions in the initial MVP.
+
+However, prepare the architecture for future monetization.
+
+Potential future features:
+
+- Rewarded ads to unlock premium templates.
+- Interstitial ads at appropriate navigation points.
+- Premium sticker packs.
+- Premium poster templates.
+- Premium video templates.
+- Ad-free subscription.
+
+Do not allow monetization architecture to complicate the initial implementation.
+
+---
+
+# 16. PROJECT STRUCTURE
+
+Use a clean and maintainable project structure.
+
+Suggested packages:
+
+com.wishbuddy
+  ├── core
+  │   ├── common
+  │   ├── designsystem
+  │   ├── navigation
+  │   ├── database
+  │   ├── storage
+  │   └── utilities
+  │
+  ├── data
+  │   ├── local
+  │   ├── repository
+  │   └── models
+  │
+  ├── domain
+  │   ├── models
+  │   ├── repository
+  │   └── usecase
+  │
+  ├── feature
+  │   ├── home
+  │   ├── stickers
+  │   ├── create
+  │   ├── stickereditor
+  │   ├── postereditor
+  │   ├── videoeditor
+  │   ├── mywishes
+  │   ├── buddylist
+  │   ├── keyboard
+  │   └── settings
+  │
+  └── MainActivity.kt
+
+Adapt this structure if a better modular architecture is justified.
+
+---
+
+# 17. DEVELOPMENT MILESTONES
+
+Develop the application in the following milestones.
+
+MILESTONE 1: Foundation
+- Project setup.
+- Dependencies.
+- Theme.
+- Navigation.
+- Reusable UI components.
+- Database setup.
+
+MILESTONE 2: Home and Sticker Gallery
+- Home screen.
+- Category navigation.
+- Sticker gallery.
+- Search and filters.
+- 20+ Bangla stickers.
+- 20+ English stickers.
+- Sticker preview.
+- Favorites.
+- Sharing and saving.
+
+MILESTONE 3: Sticker Creator
+- Sticker templates.
+- Text editor.
+- Bangla font support.
+- Image insertion.
+- Export PNG/WebP.
+- Save and share.
+
+MILESTONE 4: Poster Creator
+- Poster templates.
+- Canvas editor.
+- Text and image customization.
+- Export.
+- Save and share.
+
+MILESTONE 5: My Wishes and Buddy List
+- Local media library.
+- Saved projects.
+- Buddy management.
+- Custom wish types.
+- Notifications and reminders.
+
+MILESTONE 6: GIF and Video Creator
+- Animated templates.
+- Basic animations.
+- GIF export.
+- MP4 export.
+- Background music.
+- Progress and error handling.
+
+MILESTONE 7: Wish Buddy Keyboard
+- InputMethodService.
+- Sticker repository integration.
+- Favorites and recent stickers.
+- Rich-content insertion.
+- Fallback sharing.
+
+MILESTONE 8: Testing and Release
+- Functional testing.
+- UI testing.
+- Bangla rendering testing.
+- Export testing.
+- Low-memory device testing.
+- Performance optimization.
+- Privacy review.
+- Release build.
+
+---
+
+# 18. DEVELOPMENT RULES
+
+Follow these rules strictly:
+
+1. Do not build the entire application in one giant implementation.
+2. Complete one milestone at a time.
+3. Before coding each milestone, explain the implementation plan briefly.
+4. Keep existing functionality working when adding new features.
+5. Do not replace working features with mockups.
+6. Never leave buttons nonfunctional.
+7. Avoid hardcoded demo data in production screens.
+8. Use proper error handling.
+9. Keep code modular and maintainable.
+10. Follow Android development best practices.
+11. Use reusable Compose components.
+12. Maintain consistent UI design across screens.
+13. Test each milestone before moving forward.
+14. Do not silently skip difficult features.
+15. If a feature has platform limitations, explain them and implement the best supported alternative.
+16. Do not introduce paid APIs or paid dependencies without approval.
+17. Keep the application buildable after every milestone.
+
+---
+
+# 19. INITIAL TASK
+
+Before writing implementation code:
+
+1. Analyze this entire specification.
+2. Identify technical challenges.
+3. Propose the final architecture.
+4. Propose the database schema.
+5. Prepare the navigation structure.
+6. Define the asset management strategy for Bangla and English stickers.
+7. Identify the required libraries.
+8. Create a milestone-based implementation plan.
+9. Identify which features should be MVP and which should be developed later.
+
+Then start with MILESTONE 1 only.
+
+Do not start implementing all milestones simultaneously.
+
+The final objective is a polished, production-ready Android application called Wish Buddy, with a particularly strong Bangla and English sticker-sharing experience.

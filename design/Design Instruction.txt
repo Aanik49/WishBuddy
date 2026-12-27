@@ -1,0 +1,22 @@
+Give each category its own personality:
+
+Category	Visual direction
+
+Fun & Funny	  : Orange, yellow, expressive characters
+Love & Friendship : Coral, pink, warm illustrations
+Professional	  :Navy, blue, elegant typography
+Birthday & Celebration : Rainbow, confetti, balloons
+Islamic & Eid :	Emerald, gold, geometric patterns
+Motivation : 	Electric blue, lime, bold typography
+Good Morning / Night: 	Sunrise orange / midnight blue
+
+Important design rules for the final app
+1. Don't make every page purple or pink.
+2. Use the mascot strategically, not on every card.
+3. Use original sticker artwork, not emoji-only designs.
+4. Keep professional greeting templates elegant and mature.
+5. Use a custom floating Create control instead of a standard bottom navigation bar.
+6. Make Bangla and English equally beautiful.
+7. Use different mascot expressions and outfits while maintaining the same character design.
+
+My recommendation: Keep this panda as Wish Buddy's permanent brand mascot. It gives the app a recognizable identity across stickers, posters, GIFs, onboarding and future marketing.

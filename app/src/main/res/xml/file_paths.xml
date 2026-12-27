@@ -1,0 +1,4 @@
+<paths>
+    <cache-path name="shared" path="shared/" />
+    <files-path name="creations" path="creations/" />
+</paths>
