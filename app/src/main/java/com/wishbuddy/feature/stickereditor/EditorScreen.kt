@@ -1,5 +1,8 @@
 package com.wishbuddy.feature.stickereditor
 
+import com.wishbuddy.data.creation.Music
+import com.wishbuddy.feature.motion.MotionScreen
+import com.wishbuddy.feature.motion.motionTemplates
 import android.content.Context
 import android.os.Build
 import android.widget.Toast
@@ -109,7 +112,7 @@ private val swatches = listOf(
     Color(0xFF0F9D8A), Color(0xFF65A30D), Color(0xFFFFC93C), Color(0xFFF97316), Color(0xFFE11D48), Color(0xFFF02D7D),
 )
 
-private val emojis = "😀 😍 😂 😎 🥳 😘 🥰 😴 🙏 👍 👏 💪 ❤️ 💖 🌹 🌸 🎂 🎉 🎈 🎁 ⭐ ✨ 🌙 ☀️ ☕ 🕌 🏆 💐".split(' ')
+internal val emojis = "😀 😍 😂 😎 🥳 😘 🥰 😴 🙏 👍 👏 💪 ❤️ 💖 🌹 🌸 🎂 🎉 🎈 🎁 ⭐ ✨ 🌙 ☀️ ☕ 🕌 🏆 💐".split(' ')
 
 private enum class Panel { ART, STICKERS, FRAMES, EMOJI, BACKGROUND, SHAPE, SAVE }
 
@@ -121,6 +124,10 @@ private const val MAX_PIXELS = 2048
 fun EditorScreen(onClose: () -> Unit, viewModel: EditorViewModel = hiltViewModel()) {
     if (!viewModel.started) {
         if (viewModel.buddyId != 0L) BuddyPrefill(viewModel) else TemplatePicker(viewModel, onClose)
+        return
+    }
+    if (viewModel.design.animated) {
+        MotionScreen(viewModel, onClose)
         return
     }
     val context = LocalContext.current
@@ -322,7 +329,9 @@ private fun TemplatePicker(viewModel: EditorViewModel, onClose: () -> Unit) {
                 Text("${shape.first} × ${shape.second}", Modifier.padding(horizontal = 16.dp), color = colors.onBackground)
             }
         }
-        val choices = if (viewModel.poster) posterTemplates.map { it.label to it.design.resized(shape.first, shape.second) }
+        val video = viewModel.motion == "video"
+        val choices = if (viewModel.motion != null) motionTemplates.map { it.label to it.design.copy(video = video, music = if (video) it.design.music else Music.NONE) }
+        else if (viewModel.poster) posterTemplates.map { it.label to it.design.resized(shape.first, shape.second) }
         else stickerTemplates.map { R.string.blank_canvas to it }
         LazyVerticalGrid(
             GridCells.Adaptive(150.dp),
@@ -338,9 +347,9 @@ private fun TemplatePicker(viewModel: EditorViewModel, onClose: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Preview(viewModel, template, Modifier.fillMaxSize())
-                    if (template.layers.isEmpty() && !viewModel.poster) Text(stringResource(R.string.blank_canvas), color = Color(0xFF17124F), fontWeight = FontWeight.Bold)
+                    if (template.layers.isEmpty() && !viewModel.poster && viewModel.motion == null) Text(stringResource(R.string.blank_canvas), color = Color(0xFF17124F), fontWeight = FontWeight.Bold)
                 }
-                if (viewModel.poster) Text(stringResource(label), color = colors.onBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                if (viewModel.poster || viewModel.motion != null) Text(stringResource(label), color = colors.onBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
               }
             }
         }
@@ -354,7 +363,7 @@ private fun Preview(viewModel: EditorViewModel, design: Design, modifier: Modifi
 
 /** Tap selects; one finger moves, two fingers resize and rotate the selected item. */
 @Composable
-private fun DesignCanvas(viewModel: EditorViewModel) {
+internal fun DesignCanvas(viewModel: EditorViewModel, clock: (() -> Float)? = null) {
     BoxWithConstraints {
         val ratio = viewModel.design.ratio
         val side = minOf(maxWidth, maxHeight * ratio)
@@ -417,8 +426,9 @@ private fun DesignCanvas(viewModel: EditorViewModel) {
                 },
         ) {
             val width = size.width.toInt()
-            drawIntoCanvas { viewModel.renderer.draw(it.nativeCanvas, width, viewModel.design) }
-            viewModel.selected?.let { layer ->
+            // Reading the clock here redraws each frame without recomposing the screen.
+            drawIntoCanvas { viewModel.renderer.draw(it.nativeCanvas, width, viewModel.design, clock?.invoke()) }
+            viewModel.selected?.takeIf { clock == null }?.let { layer ->
                 val box = viewModel.renderer.bounds(layer, width, size.height.toInt())
                 rotate(layer.rotation, Offset(box.centerX(), box.centerY())) {
                     drawRect(Color(0xFF6C2BD9), Offset(box.left, box.top), Size(box.width(), box.height()), style = Stroke(2.dp.toPx()))
@@ -429,7 +439,7 @@ private fun DesignCanvas(viewModel: EditorViewModel) {
 }
 
 @Composable
-private fun LayerControls(layer: Layer, viewModel: EditorViewModel, onEditText: () -> Unit) {
+internal fun LayerControls(layer: Layer, viewModel: EditorViewModel, onEditText: () -> Unit) {
     val isText = layer.type == LayerType.TEXT
     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (isText) item { TextButton(onEditText) { Text(stringResource(R.string.edit)) } }
@@ -483,7 +493,7 @@ private fun SliderRow(label: Int, value: Float, range: ClosedFloatingPointRange<
 }
 
 @Composable
-private fun Swatches(selected: Int, onPick: (Int) -> Unit) {
+internal fun Swatches(selected: Int, onPick: (Int) -> Unit) {
     LazyRow(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(swatches) { color ->
             Box(
@@ -526,7 +536,7 @@ private fun ShapePicker(width: Int, height: Int, chips: Boolean = true, onPick: 
 }
 
 @Composable
-private fun Tool(symbol: String, label: Int, onClick: () -> Unit) {
+internal fun Tool(symbol: String, label: Int, onClick: () -> Unit) {
     Column(Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(symbol, fontSize = 22.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
         Text(stringResource(label), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
@@ -535,12 +545,12 @@ private fun Tool(symbol: String, label: Int, onClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Sheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+internal fun Sheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) { Column(Modifier.padding(bottom = 16.dp)) { content() } }
 }
 
 @Composable
-private fun TextEntry(initial: String, onDismiss: () -> Unit, onDone: (String) -> Unit) {
+internal fun TextEntry(initial: String, onDismiss: () -> Unit, onDone: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -589,6 +599,16 @@ private fun SaveActions(viewModel: EditorViewModel, context: Context, failed: ()
                     done()
                 }
             }, Modifier.fillMaxWidth(), enabled = !viewModel.busy) { Text(stringResource(R.string.save_device)) }
+        }
+    }
+}
+
+/** A grid of pictures; [items] pairs what gets added with what is shown. */
+@Composable
+internal fun PictureGrid(items: List<Pair<String, Any>>, onPick: (String) -> Unit) {
+    LazyVerticalGrid(GridCells.Adaptive(80.dp), Modifier.heightIn(max = 380.dp).padding(12.dp)) {
+        items(items) { (key, model) ->
+            AsyncImage(model, key.substringAfterLast('/').substringBefore('.').replace('_', ' '), Modifier.size(80.dp).clickable { onPick(key) }.padding(6.dp))
         }
     }
 }

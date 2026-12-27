@@ -173,7 +173,7 @@ fun HomeScreen(
                 ) {
                     items(recent) { project ->
                         AsyncImage(
-                            project.exportPath?.let(::File), project.title,
+                            project.exportPath?.let { File(if (it.endsWith(".mp4")) "$it.png" else it) }, project.title,
                             Modifier.size(100.dp).clip(MaterialTheme.shapes.medium)
                                 .background(MaterialTheme.colorScheme.surface).clickable(onClick = onWishes).padding(6.dp),
                         )

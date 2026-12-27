@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.stickereditor
 
+import kotlinx.coroutines.Job
 import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -36,6 +37,15 @@ class EditorViewModel @Inject constructor(
 
     /** Which template list to offer before a design exists. */
     val poster = saved.get<String>("poster") == "true"
+
+    /** "gif" or "video" when the editor was opened to animate. */
+    val motion = saved.get<String>("motion")?.takeIf { it == "gif" || it == "video" }
+
+    /** 0 to 1 while a clip is being encoded. */
+    var progress by mutableStateOf<Float?>(null)
+        private set
+    var exported by mutableStateOf<String?>(null)
+    private var exporting: Job? = null
 
     /** Set when the editor was opened for a buddy. */
     val buddyId = saved.get<String>("buddy")?.toLongOrNull() ?: 0L
@@ -121,7 +131,6 @@ class EditorViewModel @Inject constructor(
 
     /** Saves to My Wishes, then hands over the exported file's path. */
     fun save(format: ExportFormat, onError: () -> Unit, draft: Boolean = false, onSaved: suspend (String) -> Unit) = run(onError) {
-        val title = design.layers.firstOrNull { it.type == LayerType.TEXT }?.content?.lineSequence()?.first() ?: "Wish"
         projectId = repository.save(projectId, title, design, format, draft)
         saved["projectId"] = projectId.toString()
         repository.load(projectId)?.exportPath?.let { onSaved(it) }
@@ -129,12 +138,52 @@ class EditorViewModel @Inject constructor(
 
     fun shareUri(path: String) = repository.shareUri(path)
 
+    fun thumbnail(path: String) = repository.thumbnail(path)
+
+    private val title get() = design.layers.firstOrNull { it.type == LayerType.TEXT }?.content?.lineSequence()?.first() ?: "Wish"
+
+    fun export(onError: () -> Unit) {
+        progress = 0f
+        exporting = run(onError) {
+            try {
+                keep(repository.saveMotion(projectId, title, design, draft = false) { progress = it })
+            } finally {
+                progress = null
+            }
+        }
+    }
+
+    fun cancelExport() {
+        exporting?.cancel()
+    }
+
+    fun saveDraft(onError: () -> Unit, onSaved: () -> Unit) {
+        run(onError) {
+            projectId = repository.saveMotion(projectId, title, design, draft = true) {}.first
+            saved["projectId"] = projectId.toString()
+            onSaved()
+        }
+    }
+
+    private fun keep(result: Pair<Long, String>) {
+        projectId = result.first
+        saved["projectId"] = projectId.toString()
+        exported = result.second
+    }
+
+    fun saveExported(path: String, onError: () -> Unit, onDone: () -> Unit) {
+        run(onError) {
+            repository.saveToGallery(path)
+            onDone()
+        }
+    }
+
     suspend fun saveToGallery(path: String) = repository.saveToGallery(path)
 
-    private fun run(onError: () -> Unit, action: suspend () -> Unit) {
-        if (busy) return
+    private fun run(onError: () -> Unit, action: suspend () -> Unit): Job? {
+        if (busy) return null
         busy = true
-        viewModelScope.launch {
+        return viewModelScope.launch {
             try {
                 action()
             } catch (e: CancellationException) {

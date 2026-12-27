@@ -1,5 +1,8 @@
 package com.wishbuddy.data.creation
 
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import kotlin.math.sin
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -82,8 +85,13 @@ class DesignRenderer(private val context: Context) {
     }
 
     /** [canvasSize] is the width; the height follows the design's shape. */
-    fun draw(canvas: Canvas, canvasSize: Int, design: Design) {
+    /**
+     * [canvasSize] is the width; the height follows the design's shape. [time] is the moment of an
+     * animated design in seconds; null draws it at rest.
+     */
+    fun draw(canvas: Canvas, canvasSize: Int, design: Design, time: Float? = null) {
         val canvasHeight = (canvasSize / design.ratio).roundToInt()
+        val filtered = tintPaint(design.tint)?.let { canvas.saveLayer(0f, 0f, canvasSize.toFloat(), canvasHeight.toFloat(), it) }
         if (design.background != 0) {
             val paint = Paint().apply {
                 color = design.background
@@ -93,9 +101,19 @@ class DesignRenderer(private val context: Context) {
             }
             canvas.drawRect(0f, 0f, canvasSize.toFloat(), canvasHeight.toFloat(), paint)
         }
-        design.layers.forEach { layer ->
+        if (time != null) particles(canvas, canvasSize, canvasHeight, design, time)
+        design.layers.forEachIndexed { index, layer ->
+            val pose = if (time == null) Pose() else pose(layer.anim, index, time, design.duration, design.speed)
+            if (pose.alpha <= 0f || pose.reveal <= 0f) return@forEachIndexed
             val box = bounds(layer, canvasSize, canvasHeight)
             canvas.save()
+            canvas.translate(pose.dx * canvasSize, pose.dy * canvasHeight)
+            canvas.scale(pose.scale, pose.scale, box.centerX(), box.centerY())
+            if (pose.alpha < 1f) {
+                canvas.saveLayerAlpha(0f, 0f, canvasSize.toFloat(), canvasHeight.toFloat(), (pose.alpha * 255).toInt())
+            }
+            // Room for the outline, which reaches past the text box.
+            if (pose.reveal < 1f) canvas.clipRect(0f, 0f, box.left - box.height() * 0.2f + (box.width() + box.height() * 0.4f) * pose.reveal, canvasHeight.toFloat())
             canvas.rotate(layer.rotation, box.centerX(), box.centerY())
             if (layer.type == LayerType.TEXT || layer.type == LayerType.EMOJI) {
                 val (layout, paint) = textLayout(layer, canvasSize)
@@ -114,6 +132,7 @@ class DesignRenderer(private val context: Context) {
             } else {
                 bitmap(layer)?.let { canvas.drawBitmap(it, null, box, Paint(Paint.FILTER_BITMAP_FLAG)) }
             }
+            if (pose.alpha < 1f) canvas.restore()
             canvas.restore()
         }
         if (design.frame != 0) {
@@ -125,9 +144,60 @@ class DesignRenderer(private val context: Context) {
             val inset = paint.strokeWidth
             canvas.drawRoundRect(inset, inset, canvasSize - inset, canvasHeight - inset, inset, inset, paint)
         }
+        filtered?.let(canvas::restoreToCount)
+    }
+
+    private fun tintPaint(tint: Tint): Paint? {
+        val matrix = when (tint) {
+            Tint.NONE -> return null
+            Tint.MONO -> ColorMatrix().apply { setSaturation(0f) }
+            Tint.WARM -> ColorMatrix().apply { setScale(1.1f, 1f, 0.82f, 1f) }
+            Tint.COOL -> ColorMatrix().apply { setScale(0.85f, 1f, 1.15f, 1f) }
+        }
+        return Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) }
+    }
+
+    /** Positions come from the index alone, so preview and export show the same thing. */
+    private fun particles(canvas: Canvas, width: Int, height: Int, design: Design, time: Float) {
+        if (design.effect == Effect.NONE) return
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+        for (i in 0 until PARTICLES) {
+            val x = (i * 37 % 101) / 101f * width
+            val start = (i * 53 % 97) / 97f
+            val fall = (start + time * design.speed * (0.08f + i % 5 * 0.02f)) % 1f
+            // Hearts rise, confetti falls, stars stay and twinkle.
+            val y = when (design.effect) {
+                Effect.HEARTS -> (1f - fall) * height
+                Effect.STARS -> start * height
+                else -> fall * height
+            }
+            paint.color = particleColours[i % particleColours.size]
+            val size = width * (0.022f + i % 3 * 0.008f)
+            when (design.effect) {
+                Effect.CONFETTI -> {
+                    canvas.save()
+                    canvas.rotate(i * 40f + time * 180f, x, y)
+                    canvas.drawRect(x - size / 3, y - size / 2, x + size / 3, y + size / 2, paint)
+                    canvas.restore()
+                }
+                Effect.HEARTS -> {
+                    paint.textSize = size * 2
+                    paint.color = if (i % 2 == 0) 0xFFFF4D6D.toInt() else 0xFFFFB3C1.toInt()
+                    canvas.drawText("\u2665", x, y, paint)
+                }
+                else -> {
+                    paint.textSize = size * 1.8f
+                    paint.color = 0xFFFFD34D.toInt()
+                    paint.alpha = (140 + 115 * sin(time * 4 + i)).toInt()
+                    canvas.drawText("\u2605", x, y, paint)
+                }
+            }
+        }
     }
 
     private companion object {
+        const val PARTICLES = 28
+        val particleColours = intArrayOf(0xFFFFD34D.toInt(), 0xFFFF6FA5.toInt(), 0xFF6FF0C8.toInt(), 0xFF5BC0FF.toInt())
         const val WHITE = -1
         const val OUTLINE_DARK = 0xFF17124F.toInt()
     }

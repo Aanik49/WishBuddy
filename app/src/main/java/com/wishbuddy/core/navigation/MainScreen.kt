@@ -41,6 +41,7 @@ import com.wishbuddy.feature.mywishes.MyWishesScreen
 import com.wishbuddy.feature.stickereditor.EditorScreen
 import com.wishbuddy.feature.settings.SettingsScreen
 import com.wishbuddy.feature.stickers.GalleryScreen
+import com.wishbuddy.data.repository.StickerFilter
 import com.wishbuddy.feature.stickers.StickersViewModel
 
 private const val SETTINGS = "settings"
@@ -62,8 +63,8 @@ fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: St
         }
     }
 
-    fun editor(project: Long = 0, poster: Boolean = false, buddy: Long = 0) {
-        navController.navigate("$EDITOR/$project?poster=$poster&buddy=$buddy")
+    fun editor(project: Long = 0, poster: Boolean = false, buddy: Long = 0, motion: String = "") {
+        navController.navigate("$EDITOR/$project?poster=$poster&buddy=$buddy&motion=$motion")
     }
 
     // A tapped reminder asks what to make, then opens the studio prefilled.
@@ -130,10 +131,23 @@ fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: St
             composable(Destination.STICKERS.route) { GalleryScreen(stickers, onBack = { open(Destination.HOME) }) }
             composable(SETTINGS) { SettingsScreen(onBack = { navController.popBackStack() }) }
             composable(Destination.CREATE.route) {
-                CreateScreen(onSticker = { editor() }, onPoster = { editor(poster = true) })
+                CreateScreen(
+                    onSticker = { editor() }, onPoster = { editor(poster = true) },
+                    onGif = { editor(motion = "gif") }, onVideo = { editor(motion = "video") },
+                )
             }
             composable(Destination.WISHES.route) {
-                MyWishesScreen(onEdit = { editor(project = it) }, onCreate = { open(Destination.CREATE) })
+                val all by stickers.stickers.collectAsStateWithLifecycle()
+                MyWishesScreen(
+                    all,
+                    onBack = { open(Destination.HOME) },
+                    onEdit = { editor(project = it) },
+                    onCreate = { open(Destination.CREATE) },
+                    onCategory = {
+                        stickers.setFilter(StickerFilter(category = it))
+                        open(Destination.STICKERS)
+                    },
+                )
             }
             composable(Destination.BUDDIES.route) {
                 BuddyListScreen(
@@ -144,7 +158,7 @@ fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: St
             composable("$BUDDY/{id}") { entry ->
                 BuddyFormScreen(entry.arguments?.getString("id")?.toLongOrNull() ?: 0, onClose = { navController.popBackStack() })
             }
-            composable("$EDITOR/{projectId}?poster={poster}&buddy={buddy}") { EditorScreen(onClose = { navController.popBackStack() }) }
+            composable("$EDITOR/{projectId}?poster={poster}&buddy={buddy}&motion={motion}") { EditorScreen(onClose = { navController.popBackStack() }) }
         }
       }
         AnimatedVisibility(showBar, Modifier.align(Alignment.BottomCenter), enter = enter, exit = exit) {
