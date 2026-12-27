@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.create
 
+import com.wishbuddy.core.navigation.LocalBarPadding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,7 +53,8 @@ fun CreateScreen(onSticker: () -> Unit, onPoster: () -> Unit) {
     Column(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFFFFC75A), Color(0xFFFFE3A8), Color(0xFFFFF1D6))))
-            .verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
+            .verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)
+            .padding(bottom = LocalBarPadding.current),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

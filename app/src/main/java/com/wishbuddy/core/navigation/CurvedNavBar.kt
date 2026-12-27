@@ -1,5 +1,6 @@
 package com.wishbuddy.core.navigation
 
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -48,6 +49,11 @@ import com.wishbuddy.core.designsystem.Coral
 private val BarHeight = 68.dp
 private val Bubble = 54.dp
 private val Lift = 26.dp
+private val Margin = 8.dp
+
+/** Room a page leaves at its bottom for the floating bar, on top of the system inset. */
+val LocalBarPadding = compositionLocalOf { 0.dp }
+val BarSpace = BarHeight + Lift + Margin
 
 /** Curved bar whose notch and bubble slide to the selected destination. */
 @Composable
@@ -59,7 +65,7 @@ fun CurvedNavBar(current: Destination, onSelect: (Destination) -> Unit) {
         label = "navPosition",
     )
     BoxWithConstraints(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = Margin)
             .height(BarHeight + Lift),
     ) {
         val slot = maxWidth / Destination.entries.size

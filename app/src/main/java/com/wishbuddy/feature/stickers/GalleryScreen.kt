@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.stickers
 
+import com.wishbuddy.core.navigation.LocalBarPadding
 import com.wishbuddy.core.designsystem.Navy
 import com.wishbuddy.data.repository.PROFESSIONAL
 import androidx.compose.ui.unit.sp
@@ -111,7 +112,7 @@ fun GalleryScreen(viewModel: StickersViewModel, onBack: () -> Unit) {
         LazyVerticalGrid(
             GridCells.Fixed(3),
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(12.dp),
+            contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 12.dp + LocalBarPadding.current),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

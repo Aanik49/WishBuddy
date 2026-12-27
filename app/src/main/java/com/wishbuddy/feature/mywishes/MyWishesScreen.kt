@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.mywishes
 
+import com.wishbuddy.core.navigation.LocalBarPadding
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -146,7 +147,8 @@ fun MyWishesScreen(onEdit: (Long) -> Unit, onCreate: () -> Unit, viewModel: MyWi
     Column(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF2A1780), Color(0xFF5B2FC0), Color(0xFF9A5FE0))))
-            .statusBarsPadding(),
+            .statusBarsPadding()
+            .padding(bottom = LocalBarPadding.current),
     ) {
         Row(Modifier.padding(start = 16.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.nav_wishes), Modifier.weight(1f), fontSize = 24.sp, color = Color.White, fontWeight = FontWeight.ExtraBold)

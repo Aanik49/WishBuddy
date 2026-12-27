@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.buddies
 
+import com.wishbuddy.core.navigation.LocalBarPadding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -140,7 +141,8 @@ fun BuddyListScreen(onEdit: (Long) -> Unit, onCreateFor: (buddy: Long, poster: B
     Column(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF2A1780), Color(0xFF6B35C4), Color(0xFFB98BEF), Color(0xFFF1E7FF))))
-            .statusBarsPadding(),
+            .statusBarsPadding()
+            .padding(bottom = LocalBarPadding.current),
     ) {
       LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {

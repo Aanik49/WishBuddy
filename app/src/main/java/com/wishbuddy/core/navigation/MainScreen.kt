@@ -1,10 +1,17 @@
 package com.wishbuddy.core.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
@@ -88,16 +95,19 @@ fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: St
         WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme && !purple
     }
 
-    Scaffold(
-        bottomBar = { if (entry?.destination?.route in Destination.entries.map { it.route } || entry == null) CurvedNavBar(current, ::open) },
-    ) { padding ->
-        // Fade through: the old page is gone before the new one appears, so the two never overlap.
-        val enter = fadeIn(tween(160, delayMillis = 60))
-        val exit = fadeOut(tween(60))
+    // Fade through: the old page is gone before the new one appears, so the two never overlap.
+    val enter = fadeIn(tween(160, delayMillis = 60))
+    val exit = fadeOut(tween(60))
+    val showBar = route == null || Destination.entries.any { it.route == route }
+    val barPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + BarSpace
+
+    // Pages fill the whole screen and the bar floats above them, so nothing resizes when it hides.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+      Box {
+      CompositionLocalProvider(LocalBarPadding provides barPadding) {
         NavHost(
             navController,
             Destination.HOME.route,
-            Modifier.padding(bottom = padding.calculateBottomPadding()),
             enterTransition = { enter },
             exitTransition = { exit },
             popEnterTransition = { enter },
@@ -136,5 +146,10 @@ fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: St
             }
             composable("$EDITOR/{projectId}?poster={poster}&buddy={buddy}") { EditorScreen(onClose = { navController.popBackStack() }) }
         }
+      }
+        AnimatedVisibility(showBar, Modifier.align(Alignment.BottomCenter), enter = enter, exit = exit) {
+            CurvedNavBar(current, ::open)
+        }
+      }
     }
 }

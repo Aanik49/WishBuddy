@@ -1,5 +1,7 @@
 package com.wishbuddy.feature.settings
 
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -43,11 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Path
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -89,11 +87,11 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
 
     // As in the mock the banner leaves no blank space: it grows into whatever the rows do not use.
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background).statusBarsPadding()) {
-      val screen = maxHeight
-      var rows by remember { mutableStateOf(0) }
-      val space = maxOf(170.dp, screen - with(LocalDensity.current) { rows.toDp() })
-      Column(Modifier.verticalScroll(rememberScrollState())) {
-      Column(Modifier.onSizeChanged { rows = it.height }) {
+      val screen = constraints.maxHeight
+      Layout(
+          contents = listOf<@Composable () -> Unit>(
+              {
+      Column {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = colors.onBackground) }
             Text(stringResource(R.string.settings), fontSize = 24.sp, color = colors.onBackground, fontWeight = FontWeight.ExtraBold)
@@ -132,8 +130,18 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         SettingRow(R.drawable.ic_star, violet, R.string.rate, divider = false) { popup = Popup.RATE }
 
       }
-      // Nothing to size against until the rows are measured.
-      if (rows > 0) Banner(space)
+              },
+              { Banner() },
+          ),
+          modifier = Modifier.verticalScroll(rememberScrollState()),
+      ) { (rowsContent, bannerContent), bounds ->
+          val rows = rowsContent.first().measure(bounds.copy(minHeight = 0))
+          val space = maxOf(170.dp.roundToPx(), screen - rows.height)
+          val banner = bannerContent.first().measure(Constraints.fixed(bounds.maxWidth, space))
+          layout(bounds.maxWidth, rows.height + space) {
+              rows.place(0, 0)
+              banner.place(0, rows.height)
+          }
       }
     }
 
@@ -187,15 +195,15 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
 }
 
 @Composable
-private fun Banner(height: Dp) {
-    Box(Modifier.fillMaxWidth().height(height).drawBehind { leaves() }) {
+private fun Banner() {
+    BoxWithConstraints(Modifier.drawBehind { leaves() }) {
         Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(150.dp)
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(Brush.horizontalGradient(listOf(Color(0xFFFFE08A), Color(0xFFFFC34D))))
                 .drawBehind { leaves() },
         )
-        val panda = minOf(height, 205.dp)
+        val panda = minOf(maxHeight, 205.dp)
         Image(
             painterResource(R.drawable.panda_banner), null,
             Modifier.align(Alignment.BottomStart).padding(start = 8.dp).size(panda),

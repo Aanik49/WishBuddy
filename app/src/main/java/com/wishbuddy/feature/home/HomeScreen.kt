@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.home
 
+import com.wishbuddy.core.navigation.LocalBarPadding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,7 +107,10 @@ fun HomeScreen(
     val used = remember(all) { all.filter { it.lastUsedAt != null }.sortedByDescending { it.lastUsedAt }.take(10) }
 
     Box {
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    LazyColumn(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBarPadding.current),
+    ) {
         item { Header(settings.photoPath, { onOpenStickers(StickerFilter()) }, onSettings, onCreate) }
         item { TitleRow(R.string.quick_actions, onCreate) }
         item {
@@ -200,19 +204,17 @@ private fun Header(photoPath: String?, onSearch: () -> Unit, onProfile: () -> Un
             }
             .statusBarsPadding(),
     ) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.panda_head), null, Modifier.size(52.dp).background(Color.White, CircleShape).padding(3.dp))
-            Text("Wish\nBuddy", Modifier.weight(1f).padding(start = 10.dp), color = Color.White, fontSize = 22.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold)
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.hello), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.hello_sub) + " 😊", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            }
             IconButton(onSearch) {
                 Icon(painterResource(R.drawable.ic_search), stringResource(R.string.search), Modifier.size(30.dp), tint = Color.White)
             }
             IconButton(onProfile, Modifier.padding(start = 6.dp)) {
                 ProfilePhoto(photoPath, 44.dp, stringResource(R.string.profile))
             }
-        }
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(stringResource(R.string.hello), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-            Text(stringResource(R.string.hello_sub) + " 😊", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
         Banner(onCreate)
     }
