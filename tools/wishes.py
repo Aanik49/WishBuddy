@@ -7,12 +7,6 @@ sheet = Image.open("design/sheet_6.webp").convert("RGBA")
 # Boxes on sheet_6 (1500x1000).
 BOXES = {
     "panda_star": (272, 18, 548, 402),
-    "mood_love": (163, 418, 314, 547),
-    "mood_celebrate": (333, 560, 478, 728),
-    "mood_cool": (1303, 12, 1482, 232),
-    "mood_sleepy": (788, 404, 956, 548),
-    "mood_hug": (1372, 590, 1496, 728),
-    "mood_winner": (940, 560, 1068, 728),
 }
 
 def largest_piece(image):

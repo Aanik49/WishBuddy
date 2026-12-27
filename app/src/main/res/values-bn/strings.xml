@@ -245,11 +245,6 @@
     <string name="no_wishes_title">এখনো কোনো শুভেচ্ছা নেই!</string>
     <string name="no_wishes_text">একটি শুভেচ্ছা তৈরি করুন, পরে এখানে দেখতে পাবেন।</string>
     <string name="create_wish">শুভেচ্ছা তৈরি করুন</string>
-    <string name="mood_celebrate">উদযাপন</string>
-    <string name="mood_cool">কুল</string>
-    <string name="mood_sleepy">ঘুমঘুম</string>
-    <string name="mood_hug">আলিঙ্গন</string>
-    <string name="mood_winner">বিজয়ী</string>
     <string name="no_stickers_yet">আপনি এখনো কোনো স্টিকার বানাননি।</string>
     <string name="keyboard_title">স্টিকার কিবোর্ড</string>
     <string name="use_in_keyboard">কিবোর্ডে ব্যবহার করুন</string>

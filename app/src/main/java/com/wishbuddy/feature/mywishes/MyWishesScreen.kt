@@ -10,8 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.semantics.Role
-import com.wishbuddy.core.designsystem.Category
-import com.wishbuddy.data.repository.Sticker
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.viewinterop.AndroidView
 import com.wishbuddy.data.creation.mimeType
@@ -143,18 +141,6 @@ private fun Context.shareAll(uris: List<Uri>) {
 
 private enum class Page { OVERVIEW, MY_STICKERS, ALL }
 
-/** A sticker mood on the mock, backed by a real sticker category. */
-private class Mood(val label: Int, val art: Int, val category: Category)
-
-private val moods = listOf(
-    Mood(R.string.cat_love, R.drawable.mood_love, Category.LOVE),
-    Mood(R.string.mood_celebrate, R.drawable.mood_celebrate, Category.CONGRATULATIONS),
-    Mood(R.string.mood_cool, R.drawable.mood_cool, Category.FUNNY),
-    Mood(R.string.mood_sleepy, R.drawable.mood_sleepy, Category.GOOD_NIGHT),
-    Mood(R.string.mood_hug, R.drawable.mood_hug, Category.FRIENDSHIP),
-    Mood(R.string.mood_winner, R.drawable.mood_winner, Category.MOTIVATION),
-)
-
 private val Card = Color(0xFF2B1D88)
 private val CardEdge = Color(0xFF4C35B8)
 private val Accent = Color(0xFF6431F4)
@@ -162,11 +148,9 @@ private val Soft = Color(0xFFB8AAF5)
 
 @Composable
 fun MyWishesScreen(
-    stickers: List<Sticker>,
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
     onCreate: () -> Unit,
-    onCategory: (String?) -> Unit,
     viewModel: MyWishesViewModel = hiltViewModel(),
 ) {
     val loaded by viewModel.projects.collectAsStateWithLifecycle()
@@ -231,32 +215,15 @@ fun MyWishesScreen(
                 Banner()
                 Toggle(page) { page = it }
                 if (page == Page.OVERVIEW) {
+                    CreateBox(projects.isEmpty(), R.string.no_wishes_title, R.string.no_wishes_text, onCreate)
                     Section(R.drawable.ic_wishes_filled, R.string.nav_wishes, { page = Page.ALL }) {
-                        if (loaded != null) Wishes(projects, onCreate) { openId = it }
-                    }
-                    Section(R.drawable.ic_stickers, R.string.my_stickers, { onCategory(null) }) {
-                        moods.chunked(3).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                row.forEach { mood ->
-                                    val count = stickers.count { it.category == mood.category.key }
-                                    MoodTile(mood, count, Modifier.weight(1f)) { onCategory(mood.category.key) }
-                                }
-                            }
-                        }
+                        if (loaded != null) Saved(projects) { openId = it }
                     }
                 } else {
                     val mine = projects.filter(WishTab.STICKERS.matches)
+                    CreateBox(mine.isEmpty(), R.string.no_stickers_yet, null, onCreate)
                     Section(R.drawable.ic_stickers, R.string.my_stickers, null) {
-                        if (mine.isEmpty()) {
-                            Text(stringResource(R.string.no_stickers_yet), color = Soft)
-                            CreateButton(onCreate)
-                        }
-                        mine.chunked(3).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                row.forEach { Thumb(it, Modifier.weight(1f)) { openId = it.id } }
-                                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                            }
-                        }
+                        if (loaded != null) Saved(mine) { openId = it }
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -325,25 +292,31 @@ private fun Section(icon: Int, title: Int, onSeeAll: (() -> Unit)?, content: @Co
     }
 }
 
-/** The mock's empty state, or the latest creations once there are some. */
+/** The mock's panda beside the create button; the empty-state words show only while there is nothing saved. */
 @Composable
-private fun Wishes(projects: List<ProjectEntity>, onCreate: () -> Unit, onOpen: (Long) -> Unit) {
-    if (projects.isEmpty()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.panda_star), null, Modifier.weight(0.8f).height(130.dp))
-            Column(Modifier.weight(1f).padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.no_wishes_title), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text(stringResource(R.string.no_wishes_text), color = Soft, fontSize = 12.sp, lineHeight = 17.sp)
-                CreateButton(onCreate)
+private fun CreateBox(empty: Boolean, title: Int, text: Int?, onCreate: () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(Card).border(1.dp, CardEdge, shape).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.panda_star), null, Modifier.weight(0.8f).height(130.dp))
+        Column(Modifier.weight(1f).padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (empty) {
+                Text(stringResource(title), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                if (text != null) Text(stringResource(text), color = Soft, fontSize = 12.sp, lineHeight = 17.sp)
             }
+            CreateButton(onCreate)
         }
-    } else {
+    }
+}
+
+/** Everything saved, newest first, three to a row. */
+@Composable
+private fun Saved(projects: List<ProjectEntity>, onOpen: (Long) -> Unit) {
+    if (projects.isEmpty()) Text(stringResource(R.string.wishes_empty), color = Soft)
+    projects.sortedByDescending { it.updatedAt }.chunked(3).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val latest = projects.sortedByDescending { it.updatedAt }.take(3)
-            latest.forEach { Thumb(it, Modifier.weight(1f)) { onOpen(it.id) } }
-            repeat(3 - latest.size) { Spacer(Modifier.weight(1f)) }
+            row.forEach { Thumb(it, Modifier.weight(1f)) { onOpen(it.id) } }
+            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
         }
-        CreateButton(onCreate)
     }
 }
 
@@ -355,22 +328,6 @@ private fun CreateButton(onClick: () -> Unit) {
             .clickable(onClick = onClick).padding(vertical = 12.dp),
         color = Navy, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
     )
-}
-
-@Composable
-private fun MoodTile(mood: Mood, count: Int, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Box(modifier.clip(shape).background(Color(0xFF3A2A9C)).border(1.dp, CardEdge, shape).clickable(onClick = onClick)) {
-        Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(mood.art), null, Modifier.fillMaxWidth().height(72.dp).padding(top = 6.dp))
-            Text(stringResource(mood.label), Modifier.padding(top = 4.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-        }
-        Text(
-            count.toString(),
-            Modifier.align(Alignment.TopEnd).padding(5.dp).background(Accent, CircleShape).padding(horizontal = 7.dp, vertical = 1.dp),
-            color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-        )
-    }
 }
 
 @Composable

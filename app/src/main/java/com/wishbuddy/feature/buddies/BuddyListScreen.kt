@@ -164,6 +164,16 @@ fun BuddyListScreen(onEdit: (Long) -> Unit, onCreateFor: (buddy: Long, poster: B
         }
         item {
             Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFFFFE08A), Color(0xFFFFB84D)))),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(painterResource(R.drawable.panda_banner), null, Modifier.size(120.dp))
+                Text(stringResource(R.string.celebrate), Modifier.weight(1f).padding(12.dp), color = Navy, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        item {
+            Row(
                 Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
                     .background(Brush.horizontalGradient(listOf(Color(0xFF4A22B0), Color(0xFF8A3FD6))))
                     .clickable { onEdit(0) }.padding(16.dp),
@@ -223,15 +233,6 @@ fun BuddyListScreen(onEdit: (Long) -> Unit, onCreateFor: (buddy: Long, poster: B
                 )
             }
         }
-      }
-      // As in the mock the banner sits at the bottom; only the list above it scrolls.
-      Row(
-          Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp))
-              .background(Brush.horizontalGradient(listOf(Color(0xFFFFE08A), Color(0xFFFFB84D)))),
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-          Image(painterResource(R.drawable.panda_banner), null, Modifier.size(120.dp))
-          Text(stringResource(R.string.celebrate), Modifier.weight(1f).padding(12.dp), color = Navy, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
       }
     }
 

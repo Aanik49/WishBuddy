@@ -249,11 +249,6 @@
     <string name="no_wishes_title">No Wishes Yet!</string>
     <string name="no_wishes_text">Add something to your wishes and come back later.</string>
     <string name="create_wish">Create Wish</string>
-    <string name="mood_celebrate">Celebrate</string>
-    <string name="mood_cool">Cool</string>
-    <string name="mood_sleepy">Sleepy</string>
-    <string name="mood_hug">Hug</string>
-    <string name="mood_winner">Winner</string>
     <string name="no_stickers_yet">You have not made a sticker yet.</string>
     <string name="keyboard_title">Sticker keyboard</string>
     <string name="use_in_keyboard">Use in Keyboard</string>

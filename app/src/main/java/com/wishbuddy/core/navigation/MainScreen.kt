@@ -41,7 +41,6 @@ import com.wishbuddy.feature.mywishes.MyWishesScreen
 import com.wishbuddy.feature.stickereditor.EditorScreen
 import com.wishbuddy.feature.settings.SettingsScreen
 import com.wishbuddy.feature.stickers.GalleryScreen
-import com.wishbuddy.data.repository.StickerFilter
 import com.wishbuddy.feature.keyboard.KeyboardSetupScreen
 import com.wishbuddy.feature.stickers.LocalKeyboardSetup
 import com.wishbuddy.feature.stickers.StickersViewModel
@@ -141,16 +140,10 @@ fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: St
                 )
             }
             composable(Destination.WISHES.route) {
-                val all by stickers.stickers.collectAsStateWithLifecycle()
                 MyWishesScreen(
-                    all,
                     onBack = { open(Destination.HOME) },
                     onEdit = { editor(project = it) },
                     onCreate = { open(Destination.CREATE) },
-                    onCategory = {
-                        stickers.setFilter(StickerFilter(category = it))
-                        open(Destination.STICKERS)
-                    },
                 )
             }
             composable(Destination.BUDDIES.route) {
