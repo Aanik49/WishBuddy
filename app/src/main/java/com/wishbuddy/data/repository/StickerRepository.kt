@@ -2,6 +2,8 @@ package com.wishbuddy.data.repository
 
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -75,10 +77,20 @@ class StickerRepository @Inject constructor(
     suspend fun markUsed(id: String) = dao.markUsed(id, System.currentTimeMillis())
 
     /** A content URI other apps can read, for sharing and the clipboard. */
-    suspend fun shareUri(sticker: Sticker): Uri = withContext(Dispatchers.IO) {
+    suspend fun shareUri(sticker: Sticker, asPng: Boolean = false): Uri = withContext(Dispatchers.IO) {
         val folder = File(context.cacheDir, "shared").apply { mkdirs() }
-        val file = File(folder, sticker.assetPath.substringAfterLast('/'))
-        context.assets.open(sticker.assetPath).use { input -> file.outputStream().use(input::copyTo) }
+        val name = sticker.assetPath.substringAfterLast('/')
+        val file = File(folder, if (asPng) "${name.substringBeforeLast('.')}.png" else name)
+        context.assets.open(sticker.assetPath).use { input ->
+            file.outputStream().use { output ->
+                if (asPng) {
+                    val bitmap = BitmapFactory.decodeStream(input) ?: throw IOException("Cannot read ${sticker.assetPath}")
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+                } else {
+                    input.copyTo(output)
+                }
+            }
+        }
         FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     }
 

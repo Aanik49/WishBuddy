@@ -42,9 +42,12 @@ import com.wishbuddy.feature.stickereditor.EditorScreen
 import com.wishbuddy.feature.settings.SettingsScreen
 import com.wishbuddy.feature.stickers.GalleryScreen
 import com.wishbuddy.data.repository.StickerFilter
+import com.wishbuddy.feature.keyboard.KeyboardSetupScreen
+import com.wishbuddy.feature.stickers.LocalKeyboardSetup
 import com.wishbuddy.feature.stickers.StickersViewModel
 
 private const val SETTINGS = "settings"
+private const val KEYBOARD = "keyboard"
 private const val EDITOR = "editor"
 private const val BUDDY = "buddy"
 
@@ -105,7 +108,7 @@ fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: St
     // Pages fill the whole screen and the bar floats above them, so nothing resizes when it hides.
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
       Box {
-      CompositionLocalProvider(LocalBarPadding provides barPadding) {
+      CompositionLocalProvider(LocalBarPadding provides barPadding, LocalKeyboardSetup provides { navController.navigate(KEYBOARD) }) {
         NavHost(
             navController,
             Destination.HOME.route,
@@ -130,6 +133,7 @@ fun MainScreen(openBuddy: Long = 0, onBuddyOpened: () -> Unit = {}, stickers: St
             }
             composable(Destination.STICKERS.route) { GalleryScreen(stickers, onBack = { open(Destination.HOME) }) }
             composable(SETTINGS) { SettingsScreen(onBack = { navController.popBackStack() }) }
+            composable(KEYBOARD) { KeyboardSetupScreen(onBack = { navController.popBackStack() }) }
             composable(Destination.CREATE.route) {
                 CreateScreen(
                     onSticker = { editor() }, onPoster = { editor(poster = true) },

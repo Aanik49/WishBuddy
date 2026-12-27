@@ -36,6 +36,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +56,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.wishbuddy.R
 import com.wishbuddy.data.repository.Sticker
+
+/** Opens the keyboard setup screen; provided by the navigation host. */
+val LocalKeyboardSetup = staticCompositionLocalOf<() -> Unit> { {} }
 
 /** A square sticker on a soft card, so white outlines stay visible in both themes. */
 @Composable
@@ -136,6 +141,11 @@ fun StickerSheet(
                     ButtonContent(R.drawable.ic_copy, R.string.copy)
                 }
             }
+            val keyboardSetup = LocalKeyboardSetup.current
+            TextButton({
+                onDismiss()
+                keyboardSetup()
+            }) { Text(stringResource(R.string.use_in_keyboard)) }
             if (related.isNotEmpty()) {
                 Text(stringResource(R.string.related), Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold)
                 StickerRow(related, onOpen)

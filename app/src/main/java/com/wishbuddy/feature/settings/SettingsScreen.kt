@@ -70,6 +70,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wishbuddy.BuildConfig
 import com.wishbuddy.R
+import com.wishbuddy.feature.stickers.LocalKeyboardSetup
 import com.wishbuddy.core.designsystem.Navy
 import com.wishbuddy.core.designsystem.ProfilePhoto
 import com.wishbuddy.data.repository.AppLanguage
@@ -116,6 +117,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         }
         Spacer(Modifier.height(8.dp))
 
+        val keyboardSetup = LocalKeyboardSetup.current
         val indigo = Color(0xFF3A2FD0)
         val violet = Color(0xFFA22BD6)
         SettingRow(R.drawable.ic_language, indigo, R.string.language, stringResource(R.string.language_value)) { popup = Popup.LANGUAGE }
@@ -125,6 +127,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
             viewModel.measureCache()
             popup = Popup.STORAGE
         }
+        SettingRow(R.drawable.ic_keyboard, violet, R.string.keyboard_title, onClick = keyboardSetup)
         SettingRow(R.drawable.ic_info, indigo, R.string.about) { popup = Popup.ABOUT }
         SettingRow(R.drawable.ic_help, indigo, R.string.help) { popup = Popup.HELP }
         SettingRow(R.drawable.ic_star, violet, R.string.rate, divider = false) { popup = Popup.RATE }

@@ -31,6 +31,16 @@ import com.wishbuddy.feature.SplashScreen
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 
+/** This context in the app's chosen language; shared by the app and its keyboard. */
+fun Context.localised(): Context {
+    // Read once, before any resources load; the file holds two short values.
+    val language = runBlocking { SettingsRepository(applicationContext ?: this@localised).settings.first().language }
+    if (language == AppLanguage.SYSTEM) return this
+    val config = Configuration(resources.configuration)
+    config.setLocale(Locale.forLanguageTag(language.tag))
+    return createConfigurationContext(config)
+}
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     /** Set when a reminder notification opened the app. */
@@ -41,14 +51,7 @@ class MainActivity : ComponentActivity() {
         openBuddy = intent.getLongExtra(EXTRA_BUDDY, 0)
     }
 
-    override fun attachBaseContext(base: Context) {
-        // Read once, before any resources load; the file holds two short values.
-        val language = runBlocking { SettingsRepository(base.applicationContext ?: base).settings.first().language }
-        if (language == AppLanguage.SYSTEM) return super.attachBaseContext(base)
-        val config = Configuration(base.resources.configuration)
-        config.setLocale(Locale.forLanguageTag(language.tag))
-        super.attachBaseContext(base.createConfigurationContext(config))
-    }
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.localised())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

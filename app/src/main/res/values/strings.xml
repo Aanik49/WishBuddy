@@ -255,4 +255,21 @@
     <string name="mood_hug">Hug</string>
     <string name="mood_winner">Winner</string>
     <string name="no_stickers_yet">You have not made a sticker yet.</string>
+    <string name="keyboard_title">Sticker keyboard</string>
+    <string name="use_in_keyboard">Use in Keyboard</string>
+    <string name="key_space">space</string>
+    <string name="keyboard_switch">ABC keyboard</string>
+    <string name="keyboard_hold_hint">Hold a sticker to favorite it</string>
+    <string name="keyboard_copied">This box cannot take stickers. Copied: paste it, or share.</string>
+    <string name="keyboard_intro">Send Wish Buddy stickers while you chat. The keyboard is optional: turn it on, then choose it when you want a sticker.</string>
+    <string name="keyboard_enable">1. Turn on in phone settings</string>
+    <string name="keyboard_enabled">1. Turned on ✓</string>
+    <string name="keyboard_choose">2. Choose Wish Buddy keyboard</string>
+    <string name="keyboard_try">3. Try it here</string>
+    <string name="keyboard_try_hint">Tap here, then tap a sticker</string>
+    <string name="keyboard_support_note">Pictures only go straight into apps whose text box accepts them. Elsewhere the sticker is copied so you can paste or share it.</string>
+    <string name="keyboard_privacy_title">Your privacy</string>
+    <string name="keyboard_privacy">The keyboard does not read, save or send what you type. Its search keys only filter stickers. It asks for no extra permissions and works offline. Android shows a general warning for every new keyboard.</string>
+    <string name="recent">Recent</string>
+    <string name="keyboard_name">Wish Buddy Keyboard</string>
 </resources>

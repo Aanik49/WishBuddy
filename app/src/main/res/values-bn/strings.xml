@@ -251,4 +251,21 @@
     <string name="mood_hug">আলিঙ্গন</string>
     <string name="mood_winner">বিজয়ী</string>
     <string name="no_stickers_yet">আপনি এখনো কোনো স্টিকার বানাননি।</string>
+    <string name="keyboard_title">স্টিকার কিবোর্ড</string>
+    <string name="use_in_keyboard">কিবোর্ডে ব্যবহার করুন</string>
+    <string name="key_space">স্পেস</string>
+    <string name="keyboard_switch">ABC কিবোর্ড</string>
+    <string name="keyboard_hold_hint">পছন্দে রাখতে চেপে ধরুন</string>
+    <string name="keyboard_copied">এখানে স্টিকার বসানো যায় না। কপি হয়েছে: পেস্ট বা শেয়ার করুন।</string>
+    <string name="keyboard_intro">চ্যাট করতে করতে উইশ বাডি স্টিকার পাঠান। কিবোর্ডটি ঐচ্ছিক: চালু করুন, তারপর স্টিকার লাগলে বেছে নিন।</string>
+    <string name="keyboard_enable">১. ফোনের সেটিংসে চালু করুন</string>
+    <string name="keyboard_enabled">১. চালু আছে ✓</string>
+    <string name="keyboard_choose">২. উইশ বাডি কিবোর্ড বেছে নিন</string>
+    <string name="keyboard_try">৩. এখানে পরীক্ষা করুন</string>
+    <string name="keyboard_try_hint">এখানে ট্যাপ করুন, তারপর একটি স্টিকারে ট্যাপ করুন</string>
+    <string name="keyboard_support_note">যেসব অ্যাপের লেখার ঘর ছবি নেয়, শুধু সেখানেই স্টিকার সরাসরি যায়। অন্য জায়গায় কপি হয়, পেস্ট বা শেয়ার করতে পারবেন।</string>
+    <string name="keyboard_privacy_title">আপনার গোপনীয়তা</string>
+    <string name="keyboard_privacy">আপনি যা লেখেন কিবোর্ড তা পড়ে না, রাখে না, পাঠায় না। খোঁজার অক্ষরগুলো শুধু স্টিকার বাছাই করে। বাড়তি কোনো অনুমতি চায় না, অফলাইনেও চলে। নতুন যেকোনো কিবোর্ডের জন্য অ্যান্ড্রয়েড একটি সাধারণ সতর্কবার্তা দেখায়।</string>
+    <string name="recent">সাম্প্রতিক</string>
+    <string name="keyboard_name">উইশ বাডি কিবোর্ড</string>
 </resources>
