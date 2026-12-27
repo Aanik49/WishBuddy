@@ -24,6 +24,9 @@ val Coral = Color(0xFFFF5C8A)
 val WarmYellow = Color(0xFFFFC93C)
 val Navy = Color(0xFF17124F)
 
+/** The one page background of Home, Stickers, My Wishes and Buddy List. */
+val PageGradient = Brush.verticalGradient(listOf(Color(0xFF2A1780), Color(0xFF6B35C4), Color(0xFFB98BEF), Color(0xFFF1E7FF)))
+
 /** The dark sky at the top of Home and the gallery in the mocks. */
 val HeaderSky = Brush.verticalGradient(listOf(Color(0xFF1C1266), Color(0xFF3A1E9E), Color(0xFF6A39C8)))
 

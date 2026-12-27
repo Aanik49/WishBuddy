@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.mywishes
 
+import com.wishbuddy.core.designsystem.PageGradient
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
@@ -174,7 +175,7 @@ fun MyWishesScreen(
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF160F66), Color(0xFF1C1272), Color(0xFF150E5C))))
+            .background(PageGradient)
             .statusBarsPadding()
             .padding(bottom = LocalBarPadding.current),
     ) {

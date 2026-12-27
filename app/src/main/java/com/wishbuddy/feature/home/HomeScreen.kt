@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.home
 
+import com.wishbuddy.core.designsystem.PageGradient
 import com.wishbuddy.core.navigation.LocalBarPadding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -108,7 +109,7 @@ fun HomeScreen(
 
     Box {
     LazyColumn(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        Modifier.fillMaxSize().background(PageGradient),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = LocalBarPadding.current),
     ) {
         item { Header(settings.photoPath, { onOpenStickers(StickerFilter()) }, onSettings, onCreate) }
@@ -184,7 +185,7 @@ fun HomeScreen(
         item { Spacer(Modifier.height(16.dp)) }
     }
         // Keeps the clock readable once the purple header has scrolled away.
-        Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Color(0xFF1C1266)))
+        Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Color(0xFF2A1780)))
     }
 
     all.find { it.id == openId }?.let { sticker ->
@@ -196,12 +197,6 @@ fun HomeScreen(
 private fun Header(photoPath: String?, onSearch: () -> Unit, onProfile: () -> Unit, onCreate: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color(0xFF1C1266), Color(0xFF3B1E9C), Color(0xFF7A42C6), Color(0x00F6F1FF))))
-            .drawBehind {
-                // The warm sunset glow on the right of the mock.
-                val center = Offset(size.width, size.height * 0.45f)
-                drawCircle(Brush.radialGradient(listOf(Color(0x99FF9A5C), Color.Transparent), center, size.width * 0.55f), size.width * 0.55f, center)
-            }
             .statusBarsPadding(),
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -266,8 +261,8 @@ private fun TitleRow(title: Int, onSeeAll: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         SectionTitle(title, Modifier.weight(1f))
         Row(Modifier.clickable(onClick = onSeeAll), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.see_all), fontSize = 14.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-            Icon(painterResource(R.drawable.ic_arrow), null, Modifier.padding(start = 4.dp).size(16.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.see_all), fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.Bold)
+            Icon(painterResource(R.drawable.ic_arrow), null, Modifier.padding(start = 4.dp).size(16.dp), tint = Color.White)
         }
     }
 }

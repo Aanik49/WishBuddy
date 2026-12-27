@@ -1,5 +1,6 @@
 package com.wishbuddy.feature.stickers
 
+import com.wishbuddy.core.designsystem.PageGradient
 import com.wishbuddy.core.navigation.LocalBarPadding
 import com.wishbuddy.core.designsystem.Navy
 import com.wishbuddy.data.repository.PROFESSIONAL
@@ -43,7 +44,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,8 +65,8 @@ fun GalleryScreen(viewModel: StickersViewModel, onBack: () -> Unit) {
     val shown = remember(all, filter) { all.matching(filter).sortedByDescending { it.createdAt } }
     var searching by rememberSaveable { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-      Column(Modifier.background(Brush.verticalGradient(listOf(Color(0xFF160F66), Color(0xFF2E1D96), Color(0xFF6A34C8)))).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(PageGradient)) {
+      Column(Modifier.statusBarsPadding()) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Color.White) }
             Text(stringResource(R.string.gallery_title), Modifier.weight(1f), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
@@ -118,7 +121,7 @@ fun GalleryScreen(viewModel: StickersViewModel, onBack: () -> Unit) {
         ) {
             if (all.isNotEmpty() && shown.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(stringResource(R.string.no_results), Modifier.padding(vertical = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.no_results), Modifier.padding(vertical = 24.dp), color = Color.White)
                 }
             }
             items(shown, key = { it.id }, contentType = { "sticker" }) { StickerTile(it, { openId = it.id }) }
@@ -176,8 +179,9 @@ fun SectionTitle(title: Int, modifier: Modifier = Modifier) {
     Text(
         stringResource(title),
         modifier,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onBackground,
+        // Sits on Home's purple gradient; the shadow keeps it readable where that turns pale.
+        style = MaterialTheme.typography.titleMedium.copy(shadow = Shadow(Color(0x992A1780), Offset(0f, 2f), 6f)),
+        color = Color.White,
         fontWeight = FontWeight.Bold,
     )
 }
